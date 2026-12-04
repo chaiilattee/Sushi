@@ -1,1372 +1,410 @@
-<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Sushi</title>
-
-        <link
-            href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap"
-            rel="stylesheet"
-        />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
-            rel="stylesheet"
-        />
-
-        <style>
-            :root {
-                --desktop-bg: url("https://xatimg.com/image/q63F6VuZoLU5.gif");
-                --window-width: 780px;
-                --window-height: 500px;
-                --taskbar-height: 70px;
-                --radius: 20px;
-                --win-shadow: 0 20px 60px rgba(0, 0, 0, 0.38);
-                --glass: rgba(255, 255, 255, 0.18);
-                --glass-border: rgba(255, 255, 255, 0.24);
-                --titlebar: rgba(255, 255, 255, 0.18);
-                --titlebar-border: rgba(255, 255, 255, 0.2);
-                --panel: rgba(255, 255, 255, 0.12);
-                --text: #ffffff;
-                --muted: rgba(255, 255, 255, 0.72);
-                --accent: #66cbff;
-                --accent2: #c087ff;
-                --sidebar: rgba(18, 22, 34, 0.42);
-                --main: rgba(255, 255, 255, 0.1);
-                --blur: 18px;
-                --dock-bg: rgba(16, 18, 29, 0.42);
-                --dock-border: rgba(255, 255, 255, 0.14);
-            }
-
-            * {
-                box-sizing: border-box;
-            }
-
-            html,
-            body {
-                width: 100%;
-                height: 100%;
-                margin: 0;
-                overflow: hidden;
-            }
-
-            body {
-                font-family: "Segoe UI", Tahoma, sans-serif;
-                color: var(--text);
-                background-image: var(--desktop-bg);
-                background-size: cover;
-                background-position: center;
-                background-repeat: no-repeat;
-                position: relative;
-            }
-
-            body::before {
-                content: "";
-                position: fixed;
-                inset: 0;
-                background:
-                    radial-gradient(
-                        circle at 15% 20%,
-                        rgba(102, 203, 255, 0.2),
-                        transparent 25%
-                    ),
-                    radial-gradient(
-                        circle at 80% 15%,
-                        rgba(192, 135, 255, 0.18),
-                        transparent 22%
-                    ),
-                    radial-gradient(
-                        circle at 75% 85%,
-                        rgba(255, 120, 180, 0.14),
-                        transparent 24%
-                    ),
-                    linear-gradient(
-                        to bottom right,
-                        rgba(2, 8, 20, 0.42),
-                        rgba(15, 19, 35, 0.24)
-                    );
-                pointer-events: none;
-            }
-
-            .particles {
-                position: fixed;
-                inset: 0;
-                overflow: hidden;
-                pointer-events: none;
-                z-index: 0;
-            }
-
-            .particle {
-                position: absolute;
-                width: 10px;
-                height: 10px;
-                border-radius: 50%;
-                background: radial-gradient(
-                    circle,
-                    rgba(255, 255, 255, 0.9),
-                    rgba(255, 255, 255, 0)
-                );
-                opacity: 0.35;
-                animation: floatUp linear infinite;
-                filter: blur(1px);
-            }
-
-            .particle:nth-child(1) {
-                left: 8%;
-                bottom: -40px;
-                animation-duration: 16s;
-                animation-delay: 0s;
-                transform: scale(1.1);
-            }
-            .particle:nth-child(2) {
-                left: 18%;
-                bottom: -50px;
-                animation-duration: 19s;
-                animation-delay: 2s;
-                transform: scale(0.7);
-            }
-            .particle:nth-child(3) {
-                left: 30%;
-                bottom: -30px;
-                animation-duration: 14s;
-                animation-delay: 5s;
-                transform: scale(1.2);
-            }
-            .particle:nth-child(4) {
-                left: 42%;
-                bottom: -30px;
-                animation-duration: 20s;
-                animation-delay: 1s;
-                transform: scale(0.9);
-            }
-            .particle:nth-child(5) {
-                left: 54%;
-                bottom: -30px;
-                animation-duration: 18s;
-                animation-delay: 7s;
-                transform: scale(1);
-            }
-            .particle:nth-child(6) {
-                left: 63%;
-                bottom: -30px;
-                animation-duration: 15s;
-                animation-delay: 3s;
-                transform: scale(0.8);
-            }
-            .particle:nth-child(7) {
-                left: 74%;
-                bottom: -30px;
-                animation-duration: 21s;
-                animation-delay: 6s;
-                transform: scale(1.15);
-            }
-            .particle:nth-child(8) {
-                left: 85%;
-                bottom: -30px;
-                animation-duration: 17s;
-                animation-delay: 4s;
-                transform: scale(0.85);
-            }
-            .particle:nth-child(9) {
-                left: 92%;
-                bottom: -30px;
-                animation-duration: 23s;
-                animation-delay: 2s;
-                transform: scale(1.1);
-            }
-
-            @keyframes floatUp {
-                0% {
-                    transform: translateY(0) translateX(0) scale(1);
-                    opacity: 0;
-                }
-                10% {
-                    opacity: 0.35;
-                }
-                50% {
-                    transform: translateY(-45vh) translateX(25px) scale(1.25);
-                    opacity: 0.32;
-                }
-                100% {
-                    transform: translateY(-110vh) translateX(-18px) scale(0.7);
-                    opacity: 0;
-                }
-            }
-
-            .desktop {
-                position: relative;
-                width: 100%;
-                height: 100%;
-                z-index: 1;
-            }
-
-            .taskbar {
-                position: fixed;
-                left: 50%;
-                transform: translateX(-50%);
-                bottom: 12px;
-                height: var(--taskbar-height);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                padding: 10px 16px;
-                border-radius: 22px;
-                background: var(--dock-bg);
-                border: 1px solid var(--dock-border);
-                backdrop-filter: blur(18px) saturate(140%);
-                -webkit-backdrop-filter: blur(18px) saturate(140%);
-                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-                z-index: 1000;
-            }
-
-            .dock-items {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-
-            .dock-app {
-                width: 52px;
-                height: 52px;
-                border-radius: 16px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: #fff;
-                font-size: 22px;
-                background: rgba(255, 255, 255, 0.08);
-                border: 1px solid rgba(255, 255, 255, 0.14);
-                cursor: pointer;
-                transition:
-                    transform 0.22s ease,
-                    background 0.22s ease,
-                    box-shadow 0.22s ease;
-                position: relative;
-            }
-
-            .dock-app:hover {
-                transform: translateY(-6px) scale(1.05);
-                background: rgba(255, 255, 255, 0.14);
-                box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
-            }
-
-            .dock-app.active::after {
-                content: "";
-                position: absolute;
-                bottom: -7px;
-                width: 6px;
-                height: 6px;
-                border-radius: 50%;
-                background: #fff;
-                box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
-            }
-
-            .dock-app.about-app {
-                background: linear-gradient(
-                    135deg,
-                    rgba(102, 203, 255, 0.28),
-                    rgba(192, 135, 255, 0.28)
-                );
-            }
-
-            .app-icon {
-                width: 28px;
-                height: 28px;
-                border-radius: 8px;
-                object-fit: cover;
-                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-            }
-
-            .window {
-                position: fixed;
-                width: var(--window-width);
-                height: var(--window-height);
-                left: 50%;
-                top: 50%;
-                transform: translate(-50%, -50%);
-                border-radius: var(--radius);
-                overflow: hidden;
-                background: var(--glass);
-                border: 1px solid var(--glass-border);
-                box-shadow: var(--win-shadow);
-                backdrop-filter: blur(var(--blur)) saturate(140%);
-                -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
-                display: flex;
-                flex-direction: column;
-                user-select: none;
-                animation: windowIntro 0.7s cubic-bezier(0.18, 0.89, 0.32, 1.28);
-                transition:
-                    width 0.35s ease,
-                    height 0.35s ease,
-                    left 0.35s ease,
-                    top 0.35s ease,
-                    transform 0.35s ease,
-                    border-radius 0.35s ease,
-                    opacity 0.25s ease,
-                    box-shadow 0.3s ease;
-                z-index: 999;
-            }
-
-            .window::before {
-                content: "";
-                position: absolute;
-                inset: 0;
-                background:
-                    linear-gradient(
-                        180deg,
-                        rgba(255, 255, 255, 0.12),
-                        rgba(255, 255, 255, 0.03)
-                    ),
-                    linear-gradient(
-                        135deg,
-                        rgba(102, 203, 255, 0.08),
-                        transparent 45%,
-                        rgba(192, 135, 255, 0.08)
-                    );
-                pointer-events: none;
-            }
-
-            .window.dragging {
-                transition: none !important;
-                box-shadow: 0 28px 75px rgba(0, 0, 0, 0.45);
-            }
-
-            .window.minimized {
-                pointer-events: none;
-            }
-
-            .window.maximized {
-                border-radius: 22px;
-            }
-
-            .window.hidden {
-                display: none;
-            }
-
-            .window.snap-animate {
-                transition:
-                    width 0.35s ease,
-                    height 0.35s ease,
-                    left 0.35s ease,
-                    top 0.35s ease,
-                    transform 0.35s ease,
-                    border-radius 0.35s ease,
-                    opacity 0.25s ease,
-                    box-shadow 0.3s ease;
-            }
-
-            @keyframes windowIntro {
-                0% {
-                    opacity: 0;
-                    transform: translate(-50%, -40%) scale(0.86);
-                }
-                100% {
-                    opacity: 1;
-                    transform: translate(-50%, -50%) scale(1);
-                }
-            }
-
-            .titlebar {
-                height: 52px;
-                min-height: 52px;
-                background: var(--titlebar);
-                border-bottom: 1px solid var(--titlebar-border);
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 0 10px 0 16px;
-                position: relative;
-                cursor: grab;
-                z-index: 3;
-            }
-
-            .titlebar:active {
-                cursor: grabbing;
-            }
-
-            .titlebar::after {
-                content: "";
-                position: absolute;
-                left: 0;
-                right: 0;
-                top: 0;
-                height: 50%;
-                background: linear-gradient(
-                    to bottom,
-                    rgba(255, 255, 255, 0.16),
-                    rgba(255, 255, 255, 0)
-                );
-                pointer-events: none;
-            }
-
-            .title-left {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                min-width: 0;
-            }
-
-            .window-badge {
-                width: 28px;
-                height: 28px;
-                border-radius: 10px;
-                overflow: hidden;
-                flex: 0 0 auto;
-                border: 1px solid rgba(255, 255, 255, 0.16);
-                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-            }
-
-            .window-badge img {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                display: block;
-            }
-
-            .title {
-                font-size: 14px;
-                font-weight: 600;
-                color: #fff;
-                letter-spacing: 0.2px;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-
-            .window-controls {
-                display: flex;
-                align-items: center;
-                gap: 4px;
-            }
-
-            .control-btn {
-                width: 42px;
-                height: 34px;
-                border: none;
-                border-radius: 12px;
-                background: transparent;
-                color: #fff;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                cursor: pointer;
-                transition:
-                    background 0.18s ease,
-                    transform 0.18s ease;
-                font-size: 15px;
-                position: relative;
-            }
-
-            .control-btn:hover {
-                background: rgba(255, 255, 255, 0.12);
-            }
-
-            .control-btn:active {
-                transform: scale(0.96);
-            }
-
-            .control-btn.close:hover {
-                background: #e81123;
-            }
-
-            .control-btn svg {
-                width: 14px;
-                height: 14px;
-                stroke: currentColor;
-                stroke-width: 2.1;
-                fill: none;
-            }
-
-            .content {
-                display: flex;
-                flex: 1;
-                min-height: 0;
-                position: relative;
-                z-index: 2;
-            }
-
-            .sidebar {
-                width: 220px;
-                background: var(--sidebar);
-                border-right: 1px solid rgba(255, 255, 255, 0.1);
-                padding: 18px 14px;
-                backdrop-filter: blur(10px);
-                -webkit-backdrop-filter: blur(10px);
-            }
-
-            .sidebar-title {
-                font-size: 12px;
-                text-transform: uppercase;
-                letter-spacing: 1.8px;
-                color: rgba(255, 255, 255, 0.7);
-                margin: 0 0 14px 6px;
-                font-weight: 700;
-            }
-
-            .friend-list {
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            .friend-item {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                text-decoration: none;
-                color: #fff;
-                background: rgba(255, 255, 255, 0.05);
-                border: 1px solid rgba(255, 255, 255, 0.09);
-                padding: 10px;
-                border-radius: 16px;
-                transition:
-                    transform 0.22s ease,
-                    background 0.22s ease,
-                    box-shadow 0.22s ease,
-                    border-color 0.22s ease;
-                position: relative;
-                overflow: hidden;
-            }
-
-            .friend-item::before {
-                content: "";
-                position: absolute;
-                inset: 0;
-                background: linear-gradient(
-                    135deg,
-                    rgba(102, 203, 255, 0.1),
-                    rgba(192, 135, 255, 0.08)
-                );
-                opacity: 0;
-                transition: opacity 0.22s ease;
-            }
-
-            .friend-item:hover {
-                transform: translateX(6px) scale(1.01);
-                background: rgba(255, 255, 255, 0.09);
-                border-color: rgba(255, 255, 255, 0.16);
-                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.18);
-            }
-
-            .friend-item:hover::before {
-                opacity: 1;
-            }
-
-            .friend-item > * {
-                position: relative;
-                z-index: 1;
-            }
-
-            .friend-avatar {
-                width: 42px;
-                height: 42px;
-                border-radius: 14px;
-                object-fit: cover;
-                border: 1px solid rgba(255, 255, 255, 0.16);
-                box-shadow: 0 6px 12px rgba(0, 0, 0, 0.18);
-            }
-
-            .friend-meta {
-                display: flex;
-                flex-direction: column;
-                min-width: 0;
-            }
-
-            .friend-name {
-                font-size: 14px;
-                font-weight: 700;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-
-            .friend-sub {
-                font-size: 11px;
-                color: rgba(255, 255, 255, 0.72);
-                margin-top: 2px;
-            }
-
-            .main {
-                flex: 1;
-                min-width: 0;
-                background: var(--main);
-                padding: 24px;
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-            }
-
-            .hero-card {
-                background: rgba(255, 255, 255, 0.08);
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                border-radius: 24px;
-                padding: 22px;
-                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-                position: relative;
-                overflow: hidden;
-            }
-
-            .hero-card::before {
-                content: "";
-                position: absolute;
-                width: 280px;
-                height: 280px;
-                right: -80px;
-                top: -100px;
-                border-radius: 50%;
-                background: radial-gradient(
-                    circle,
-                    rgba(102, 203, 255, 0.18),
-                    transparent 65%
-                );
-                pointer-events: none;
-            }
-
-            .hero-card::after {
-                content: "";
-                position: absolute;
-                width: 240px;
-                height: 240px;
-                left: -120px;
-                bottom: -130px;
-                border-radius: 50%;
-                background: radial-gradient(
-                    circle,
-                    rgba(192, 135, 255, 0.16),
-                    transparent 68%
-                );
-                pointer-events: none;
-            }
-
-            .profile {
-                display: flex;
-                gap: 18px;
-                align-items: flex-start;
-                position: relative;
-                z-index: 1;
-            }
-
-            .profile-pic-wrap {
-                position: relative;
-                width: 110px;
-                height: 110px;
-                flex: 0 0 auto;
-            }
-
-            .profile-pic {
-                width: 110px;
-                height: 110px;
-                object-fit: cover;
-                border-radius: 24px;
-                border: 2px solid rgba(255, 255, 255, 0.18);
-                box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
-                animation: softFloat 4s ease-in-out infinite;
-            }
-
-            .profile-ring {
-                position: absolute;
-                inset: -6px;
-                border-radius: 28px;
-                background: conic-gradient(
-                    from 180deg,
-                    rgba(102, 203, 255, 0.65),
-                    rgba(192, 135, 255, 0.55),
-                    rgba(255, 255, 255, 0.2),
-                    rgba(102, 203, 255, 0.65)
-                );
-                filter: blur(14px);
-                opacity: 0.55;
-                z-index: -1;
-            }
-
-            @keyframes softFloat {
-                0%,
-                100% {
-                    transform: translateY(0px);
-                }
-                50% {
-                    transform: translateY(-6px);
-                }
-            }
-
-            .profile-text {
-                flex: 1;
-                min-width: 0;
-                padding-top: 4px;
-            }
-
-            .name {
-                font-family: "Satisfy", cursive;
-                font-size: 48px;
-                margin: 0;
-                line-height: 1;
-                color: #fff;
-                text-shadow: 0 4px 16px rgba(102, 203, 255, 0.35);
-            }
-
-            .name-gradient {
-                background: linear-gradient(
-                    70deg,
-                    #ff82ab,
-                    #ef95ba,
-                    #f4a7df,
-                    #ef95ba
-                );
-                -webkit-background-clip: text;
-                background-clip: text;
-                color: transparent;
-                background-size: 200% auto;
-                animation: shimmer 5s linear infinite;
-            }
-
-            @keyframes shimmer {
-                0% {
-                    background-position: 0% center;
-                }
-                100% {
-                    background-position: 200% center;
-                }
-            }
-
-            .online {
-                display: inline-flex;
-                align-items: center;
-                gap: 8px;
-                margin-top: 8px;
-                padding: 8px 12px;
-                border-radius: 999px;
-                background: rgba(46, 204, 113, 0.16);
-                border: 1px solid rgba(46, 204, 113, 0.24);
-                color: #bff8cf;
-                font-size: 13px;
-                font-weight: 700;
-                box-shadow: 0 0 18px rgba(46, 204, 113, 0.1);
-            }
-
-            .statusdot {
-                width: 9px;
-                height: 9px;
-                border-radius: 50%;
-                background: #2ecc71;
-                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.8);
-                animation: pulseDot 1.8s infinite;
-            }
-
-            @keyframes pulseDot {
-                0% {
-                    box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.75);
-                }
-                70% {
-                    box-shadow: 0 0 0 10px rgba(46, 204, 113, 0);
-                }
-                100% {
-                    box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
-                }
-            }
-
-            .typing-wrap {
-                margin-top: 16px;
-                min-height: 32px;
-                max-width: 100%;
-                overflow: hidden;
-            }
-
-            .abouttext {
-                font-family: "Patrick Hand", cursive;
-                font-size: 21px;
-                color: #ffffff;
-                line-height: 1.2;
-                margin: 0;
-                letter-spacing: 0.2px;
-                text-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                display: block;
-                max-width: 100%;
-            }
-
-            .cursor {
-                display: inline-block;
-                width: 10px;
-                color: #f7bae6;
-                animation: blink 1s step-end infinite;
-                font-weight: 700;
-            }
-
-            @keyframes blink {
-                50% {
-                    opacity: 0;
-                }
-            }
-
-            .bottom-grid {
-                margin-top: 18px;
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 12px;
-            }
-
-            .stat-card {
-                border-radius: 18px;
-                padding: 14px;
-                background: rgba(255, 255, 255, 0.06);
-                border: 1px solid rgba(255, 255, 255, 0.09);
-                transition:
-                    transform 0.22s ease,
-                    background 0.22s ease;
-            }
-
-            .stat-card:hover {
-                transform: translateY(-4px);
-                background: rgba(255, 255, 255, 0.1);
-            }
-
-            .stat-label {
-                font-size: 11px;
-                letter-spacing: 1.2px;
-                text-transform: uppercase;
-                color: rgba(255, 255, 255, 0.65);
-                margin-bottom: 6px;
-                font-weight: 700;
-            }
-
-            .stat-value {
-                font-size: 15px;
-                font-weight: 700;
-                color: #fff;
-            }
-
-            .footer {
-                margin-top: 18px;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 12px;
-                color: rgba(255, 255, 255, 0.72);
-                font-size: 12px;
-                padding: 0 3px;
-            }
-
-            .footer-pill {
-                padding: 8px 12px;
-                border-radius: 999px;
-                background: rgba(255, 255, 255, 0.07);
-                border: 1px solid rgba(255, 255, 255, 0.09);
-            }
-
-            @media (max-width: 900px) {
-                .window {
-                    width: 92vw !important;
-                    height: 82vh !important;
-                }
-                .sidebar {
-                    width: 200px;
-                }
-            }
-
-            @media (max-width: 720px) {
-                .content {
-                    flex-direction: column;
-                }
-                .sidebar {
-                    width: 100%;
-                    border-right: none;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-                }
-                .bottom-grid {
-                    grid-template-columns: 1fr;
-                }
-                .profile {
-                    flex-direction: column;
-                    align-items: center;
-                    text-align: center;
-                }
-                .profile-text {
-                    text-align: center;
-                }
-            }
-
-            ::selection {
-                background: rgba(102, 203, 255, 0.35);
-                color: #fff;
-            }
-        </style>
-    </head>
-    <body>
-        <div class="particles">
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-        </div>
-
-        <div class="desktop">
-            <div class="window" id="aboutWindow">
-                <div class="titlebar" id="dragHandle">
-                    <div class="title-left">
-                        <div class="window-badge">
-                            <img
-                                src="https://xatimg.com/image/wOuxAsguyhwP.gif"
-                                alt="App icon"
-                            />
-                        </div>
-                        <div class="title">プロフィール</div>
-                    </div>
-
-                    <div class="window-controls">
-                        <button
-                            class="control-btn minimize"
-                            id="minBtn"
-                            title="Minimize"
-                            aria-label="Minimize"
-                        >
-                            <svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg>
-                        </button>
-
-                        <button
-                            class="control-btn maximize"
-                            id="maxBtn"
-                            title="Maximize"
-                            aria-label="Maximize"
-                        >
-                            <svg id="maxIcon" viewBox="0 0 24 24">
-                                <rect
-                                    x="5"
-                                    y="5"
-                                    width="14"
-                                    height="14"
-                                    rx="1.5"
-                                ></rect>
-                            </svg>
-                        </button>
-
-                        <button
-                            class="control-btn close"
-                            id="closeBtn"
-                            title="Close"
-                            aria-label="Close"
-                        >
-                            <svg viewBox="0 0 24 24">
-                                <path d="M6 6l12 12M18 6L6 18" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="content">
-                    <aside class="sidebar">
-                        <h3 class="sidebar-title">🥡Take-out menu🥢</h3>
-
-                        <div class="friend-list">
-                            <a class="friend-item" href="https://xat.me/chica">
-                                <img
-                                    class="friend-avatar"
-                                    src="https://xatimg.com/image/HSdu3Ujtjcu6.gif"
-                                    alt="Friend icon"
-                                />
-                                <div class="friend-meta">
-                                    <div class="friend-name">🥟</div>
-                                    <div class="friend-sub">
-                                        dumpling
-                                    </div>
-                                </div>
-                            </a>
-
-                            <a class="friend-item" href="https://xat.me/ecchi">
-                                <img
-                                    class="friend-avatar"
-                                    src="https://xatimg.com/image/HSdu3Ujtjcu6.gif"
-                                    alt="Friend icon"
-                                />
-                                <div class="friend-meta">
-                                    <div class="friend-name">🍛</div>
-                                    <div class="friend-sub">spicy curry</div>
-                                </div>
-                            </a>
-
-                            <a class="friend-item" href="https://xat.me/tiro">
-                                <img
-                                    class="friend-avatar"
-                                    src="https://xatimg.com/image/HSdu3Ujtjcu6.gif"
-                                    alt="Friend icon"
-                                />
-                                <div class="friend-meta">
-                                    <div class="friend-name">🍥</div>
-                                    <div class="friend-sub">
-                                        california roll
-                                    </div>
-                                </div>
-                            </a>
-
-                            <a class="friend-item" href="#">
-                                <img
-                                    class="friend-avatar"
-                                    src="https://xatimg.com/image/Ai0gqrDNtbrP.gif"
-                                    alt="Home icon"
-                                />
-                                <div class="friend-meta">
-                                    <div class="friend-name">Missed Calls</div>
-                                    <div class="friend-sub">10</div>
-                                </div>
-                            </a>
-                        </div>
-                    </aside>
-
-                    <main class="main">
-                        <div class="hero-card">
-                            <div class="profile">
-                                <div class="profile-pic-wrap">
-                                    <div class="profile-ring"></div>
-                                    <img
-                                        class="profile-pic"
-                                        src="https://xatimg.com/image/4rBQWJwsl2Du.jpg"
-                                        alt="Profile picture"
-                                    />
-                                </div>
-
-                                <div class="profile-text">
-                                    <h1 class="name">
-                                        <span class="name-gradient">ʚSushi</span>
-                                    </h1>
-
-                                    <div class="online">
-                                        <div class="statusdot"></div>
-                                        Online Now
-                                    </div>
-
-                                    <div class="typing-wrap">
-                                        <p class="abouttext">
-                                            <span id="typing"></span
-                                            ><span class="cursor">|</span>
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="bottom-grid">
-                                <div class="stat-card">
-                                    <div class="stat-label">Mood</div>
-                                    <div class="stat-value"> 非常に疲れた</div>
-                                </div>
-                                <div class="stat-card">
-                                    <div class="stat-label">Status</div>
-                                    <div class="stat-value">彼女がいます</div>
-                                </div>
-                                <div class="stat-card">
-                                    <div class="stat-label">Location</div>
-                                    <div class="stat-value">夢のまた夢</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="footer">
-                            <div class="footer-pill">૮꒰ྀི∩´ ᵕ `∩꒱ྀིა</div>
-                            <div class="footer-pill">1554087155</div>
-                        </div>
-                    </main>
-                </div>
-            </div>
-
-            <div class="taskbar">
-                <div class="dock-items">
-                    <div
-                        class="dock-app about-app active"
-                        id="dockAbout"
-                        title="About Me"
-                    >
-                        <img
-                            class="app-icon"
-                            src="https://xatimg.com/image/bYM3LdLszqyB.gif"
-                            alt="About Me"
-                        />
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <script>
-            const win = document.getElementById("aboutWindow");
-            const dragHandle = document.getElementById("dragHandle");
-            const minBtn = document.getElementById("minBtn");
-            const maxBtn = document.getElementById("maxBtn");
-            const closeBtn = document.getElementById("closeBtn");
-            const dockAbout = document.getElementById("dockAbout");
-            const maxIcon = document.getElementById("maxIcon");
-            const typingEl = document.getElementById("typing");
-
-            const cuteQuote = "ベッドから出たくない..";
-
-            let isDragging = false;
-            let isMaximized = false;
-            let isMinimized = false;
-
-            let dragOffsetX = 0;
-            let dragOffsetY = 0;
-
-            let lastNormal = {
-                left: null,
-                top: null,
-                width: 780,
-                height: 500,
-            };
-
-            function centerToViewport() {
-                win.style.left = "50vw";
-                win.style.top = "50vh";
-                win.style.transform = "translate(-50%, -50%)";
-            }
-
-            function setWindowPosition(left, top) {
-                win.style.left = left + "px";
-                win.style.top = top + "px";
-                win.style.transform = "none";
-            }
-
-            function saveNormalBounds() {
-                if (isMaximized || isMinimized) return;
-
-                const rect = win.getBoundingClientRect();
-                lastNormal = {
-                    left: rect.left,
-                    top: rect.top,
-                    width: rect.width,
-                    height: rect.height,
-                };
-            }
-
-            function updateMaximizeIcon() {
-                if (isMaximized) {
-                    maxIcon.innerHTML = `
-                    <path d="M9 5h10v10"></path>
-                    <path d="M15 9H5v10h10"></path>
-                `;
-                } else {
-                    maxIcon.innerHTML = `<rect x="5" y="5" width="14" height="14" rx="1.5"></rect>`;
-                }
-            }
-
-            function maximizeWindow() {
-                if (isMinimized) restoreWindow();
-
-                if (!isMaximized) {
-                    saveNormalBounds();
-                    isMaximized = true;
-                    win.classList.add("maximized", "snap-animate");
-                    win.style.left = "12px";
-                    win.style.top = "12px";
-                    win.style.width = window.innerWidth - 24 + "px";
-                    win.style.height = window.innerHeight - 24 + "px";
-                    win.style.transform = "none";
-                } else {
-                    isMaximized = false;
-                    win.classList.remove("maximized");
-                    win.style.width = lastNormal.width + "px";
-                    win.style.height = lastNormal.height + "px";
-                    setWindowPosition(lastNormal.left, lastNormal.top);
-                }
-
-                updateMaximizeIcon();
-                setTimeout(() => win.classList.remove("snap-animate"), 350);
-            }
-
-            function minimizeWindow() {
-                if (isMinimized) return;
-
-                isMinimized = true;
-                dockAbout.classList.remove("active");
-
-                const dockRect = dockAbout.getBoundingClientRect();
-                const rect = win.getBoundingClientRect();
-
-                const targetX =
-                    dockRect.left + dockRect.width / 2 - rect.width / 2;
-                const targetY =
-                    dockRect.top + dockRect.height / 2 - rect.height / 2;
-
-                setWindowPosition(targetX, targetY);
-                win.classList.add("minimized");
-                win.style.transition = "all .45s cubic-bezier(.2,.8,.2,1)";
-                win.style.transform = "scale(.18)";
-                win.style.opacity = "0";
-                win.style.filter = "blur(3px)";
-
-                setTimeout(() => {
-                    win.classList.add("hidden");
-                    win.style.filter = "";
-                    win.style.transition = "";
-                }, 450);
-            }
-
-            function restoreWindow() {
-                win.classList.remove("hidden");
-                dockAbout.classList.add("active");
-                isMinimized = false;
-
-                if (isMaximized) {
-                    win.style.left = "12px";
-                    win.style.top = "12px";
-                    win.style.width = window.innerWidth - 24 + "px";
-                    win.style.height = window.innerHeight - 24 + "px";
-                    win.style.transform = "none";
-                } else {
-                    win.style.width = lastNormal.width + "px";
-                    win.style.height = lastNormal.height + "px";
-                    centerToViewport();
-                }
-
-                win.style.opacity = "0";
-                win.style.transition = "all .42s cubic-bezier(.2,.9,.2,1)";
-
-                requestAnimationFrame(() => {
-                    win.classList.remove("minimized");
-                    win.style.opacity = "1";
-                    if (!isMaximized) {
-                        win.style.transform = "translate(-50%, -50%) scale(1)";
-                    } else {
-                        win.style.transform = "none";
-                    }
-                });
-
-                setTimeout(() => {
-                    win.style.transition = "";
-                }, 430);
-            }
-
-            function closeWindowToDock() {
-                minimizeWindow();
-            }
-
-            function typeCuteQuote() {
-                typingEl.textContent = "";
-                let i = 0;
-
-                function type() {
-                    if (i < cuteQuote.length) {
-                        typingEl.textContent += cuteQuote.charAt(i);
-                        i++;
-                        setTimeout(type, 34);
-                    }
-                }
-
-                type();
-            }
-
-            dragHandle.addEventListener("mousedown", (e) => {
-                const clickedButton = e.target.closest(".control-btn");
-                if (clickedButton || isMinimized) return;
-
-                const rect = win.getBoundingClientRect();
-
-                if (isMaximized) {
-                    isMaximized = false;
-                    win.classList.remove("maximized");
-                    updateMaximizeIcon();
-
-                    const restoredWidth = lastNormal.width || 780;
-                    const restoredHeight = lastNormal.height || 500;
-
-                    win.style.width = restoredWidth + "px";
-                    win.style.height = restoredHeight + "px";
-
-                    const newLeft = e.clientX - restoredWidth / 2;
-                    const newTop = e.clientY - 20;
-
-                    setWindowPosition(
-                        Math.max(
-                            0,
-                            Math.min(
-                                window.innerWidth - restoredWidth,
-                                newLeft,
-                            ),
-                        ),
-                        Math.max(
-                            0,
-                            Math.min(
-                                window.innerHeight - restoredHeight,
-                                newTop,
-                            ),
-                        ),
-                    );
-                } else {
-                    if (win.style.transform.includes("translate")) {
-                        setWindowPosition(rect.left, rect.top);
-                    }
-                }
-
-                isDragging = true;
-                win.classList.add("dragging");
-
-                const currentRect = win.getBoundingClientRect();
-                dragOffsetX = e.clientX - currentRect.left;
-                dragOffsetY = e.clientY - currentRect.top;
-            });
-
-            document.addEventListener("mousemove", (e) => {
-                if (!isDragging || isMinimized) return;
-
-                let left = e.clientX - dragOffsetX;
-                let top = e.clientY - dragOffsetY;
-
-                left = Math.max(
-                    0,
-                    Math.min(left, window.innerWidth - win.offsetWidth),
-                );
-                top = Math.max(
-                    0,
-                    Math.min(top, window.innerHeight - win.offsetHeight),
-                );
-
-                setWindowPosition(left, top);
-            });
-
-            document.addEventListener("mouseup", () => {
-                if (!isDragging) return;
-                isDragging = false;
-                win.classList.remove("dragging");
-                saveNormalBounds();
-            });
-
-            dragHandle.addEventListener("dblclick", (e) => {
-                if (e.target.closest(".control-btn")) return;
-                maximizeWindow();
-            });
-
-            minBtn.addEventListener("click", minimizeWindow);
-            maxBtn.addEventListener("click", maximizeWindow);
-            closeBtn.addEventListener("click", closeWindowToDock);
-
-            dockAbout.addEventListener("click", () => {
-                if (isMinimized || win.classList.contains("hidden")) {
-                    restoreWindow();
-                }
-            });
-
-            window.addEventListener("resize", () => {
-                if (isMaximized) {
-                    win.style.left = "12px";
-                    win.style.top = "12px";
-                    win.style.width = window.innerWidth - 24 + "px";
-                    win.style.height = window.innerHeight - 24 + "px";
-                    win.style.transform = "none";
-                } else if (!isMinimized) {
-                    centerToViewport();
-                }
-            });
-
-            window.addEventListener("load", () => {
-                win.style.width = "780px";
-                win.style.height = "500px";
-                centerToViewport();
-                typeCuteQuote();
-            });
-        </script>
-    </body>
+<!DOCTYPE html PUBLIC>
+
+<html>
+ 
+<head>
+ 
+<title>{Title}</title>
+
+<link rel="shortcut icon" href="{Favicon}">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- 
+
+page: (your) sweetheart
+designed and coded by ghcstfaec
+see credits @ https://ghcstfaec.tumblr.com/credits
+
+-->
+
+<!-- Google Fonts Script -->
+ 
+<link href="https://fonts.googleapis.com/css?family=Karla:400,400i,700,700i&display=swap" rel="stylesheet">
+
+<!-- jQuery Script -->
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+ 
+<!-- Styled Tooltips Script -->
+ 
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7/jquery.min.js"></script>
+ 
+<script src="https://static.tumblr.com/iuw14ew/VSQma1786/jquery.style-my-tooltips.js"></script>
+ 
+<script>
+(function($){
+$(document).ready(function(){
+$("a[title]").style_my_tooltips({
+tip_follows_cursor:true,
+tip_delay_time:90,
+tip_fade_speed:600,
+attribute:"title"
+});
+});
+})(jQuery);
+</script>
+ 
+<!-- Phosphor Icons Script -->
+ 
+<script src="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1"></script>
+
+<!-- Scroll To Top Script -->
+
+<script type="text/javascript">
+$(function() {      
+$(window).scroll(function() {
+if($(this).scrollTop() != 0) {
+$('#top').fadeIn();         
+} 
+else {
+$('#top').fadeOut();      
+}
+});
+$('#top').click(function() {
+$('body,html').animate({scrollTop:0},600);
+});
+});
+</script>
+
+<style type="text/css">
+ 
+.tmblr-iframe--app-cta-button {
+display: none!important;
+}
+ 
+::-webkit-scrollbar-thumb:vertical {
+background: #000000;
+}
+ 
+::-webkit-scrollbar {
+width: 1px;
+}
+ 
+::selection {
+background: #ddaabb;
+color: white;
+}
+ 
+::-moz-selection {
+background: #ddaabb;
+color: white;
+}
+ 
+#s-m-t-tooltip {
+background: #000000;
+border-radius: 5px;
+color: #ffffff;
+font-size: 0.9rem;
+margin-top: 30px;
+padding: 5px;
+text-align: center;
+text-transform: uppercase;
+z-index: 999999999999999999999999999999999999;
+}
+ 
+body {
+background: #ffffff;
+color: #555555;
+cursor: url(https://i.imgur.com/lhPqll6.png), progress;
+font-family: 'Karla', sans-serif;
+font-size: 1rem;
+font-style: normal;
+font-weight: 400;
+hyphens: auto;
+letter-spacing: 1px;
+margin: 0px;
+text-align: left;
+text-transform: none;
+word-wrap: break-word;
+}
+
+a {
+color: #000000;
+text-decoration: none;
+-webkit-transition: all 0.5s ease;
+-moz-transition: all 0.5s ease;
+-o-transition: all 0.5s ease;
+}
+ 
+a:hover {
+color: #cfcfcf;
+}
+ 
+b {
+font-weight: 700;
+}
+
+h1 {
+font-size: 1.2rem;
+font-weight: bold;
+margin-block-start: 0em;
+text-transform: lowercase;
+}
+ 
+h2 {
+font-size: 1rem;
+font-weight: bold;
+margin-block-start: 0em;
+}
+ 
+blockquote {
+border-left: 1px solid #d2d2d2;
+margin: 5px;
+padding-left: 5px;
+}
+ 
+#container {
+margin-bottom: 100px;
+margin-left: auto;
+margin-right: auto;
+margin-top: 100px;
+width: 816px;
+}
+
+.main-wrapper {
+align-items: flex-start;
+display: flex;
+flex-direction: row;
+justify-content: flex-start;
+width: 816px;
+}
+
+#line {
+background: #d2d2d2;
+height: 1px;
+margin-top: 50px;
+position: absolute;
+width: 816px;
+}
+
+#image-info-wrapper {
+margin-left: 100px;
+width: 170px;
+}
+
+.image {
+background: #ffffff;
+border: 1px solid #d2d2d2;
+height: 230px;
+padding: 15px;
+position: relative;
+width: 170px;
+}
+ 
+.image img {
+height: 230px;
+width: 170px;
+}
+
+.info-wrapper {
+margin-top: 20px;
+width: 170px;
+}
+
+.info li {
+align-items: center;
+display: flex;
+list-style: none;
+margin-bottom: 10px;
+}
+
+#about-wrapper {
+margin-left: 100px;
+margin-top: 101px;
+width: 346px;
+}
+
+.title-links-wrapper {
+margin-bottom: 30px;
+width: 346px;
+}
+ 
+.title {
+color: #aaccdd;
+font-family: 'Playfair Display', serif;
+font-weight: bold;
+font-size: 30px;
+}
+ 
+.links {
+font-size: 0.9rem;
+margin: -5px;
+display: flex;
+flex-direction: row;
+flex-wrap: wrap;
+text-transform: uppercase;
+}
+
+.links a {
+margin: 5px;
+}
+
+#navigation-wrapper {
+border-top: 1px solid #d2d2d2;
+margin-top: 30px;
+padding-top: 30px;
+}
+
+.navigation-links {
+font-size: 0.9rem;
+margin: -5px;
+align-items: center;
+display: flex;
+flex-direction: row;
+flex-wrap: wrap;
+margin-top: 10px;
+text-transform: uppercase;
+}
+
+.navigation-links a {
+margin: 5px;
+}
+
+#top {
+background: #ffffff;
+border: 1px solid #d2d2d2;
+bottom: 66px; 
+color: #000000;
+display: none;
+font-size: 0.9rem;
+font-variant: normal;
+height: 0.9rem;
+line-height: 1;
+padding: 10px;
+position: fixed;
+right: 20px;
+text-rendering: auto;
+width: 0.9rem;
+z-index: 1;
+-webkit-transition: all 0.5s ease;
+-moz-transition: all 0.5s ease;
+-o-transition: all 0.5s ease;
+}
+
+#top:hover {
+color: #cfcfcf;
+}
+
+#credit {
+bottom: 20px;
+font-size: 0.9rem;
+height: 36px;
+position: fixed;
+right: 20px;
+text-transform: uppercase;
+z-index: 1;
+width: auto;
+}
+
+#credit a {
+background: #ffffff;
+border: 1px solid #d2d2d2;
+color: #000000;
+display: inline-block;
+font-size: 0.9rem;
+font-variant: normal;
+height: 0.9rem;
+line-height: 1;
+padding: 10px;
+width: 0.9rem;
+}
+
+#credit a:hover  {
+color: #cfcfcf;
+}
+
+{CustomCSS}
+    
+</style>
+    
+</head>
+
+<body>
+
+<div id="container">
+
+<div id="line"></div>
+
+<div class="main-wrapper">
+
+<div id="image-info-wrapper">
+
+<div class="image"><img src="https://xatimg.com/image/SYHauYACS4IC.gif"/></div>
+
+<div class="info-wrapper">
+
+<div class="info">
+<li><i class="ph-bold ph-user-circle-gear" style="background: #ddaabb;border-radius: 5px;color: #ffffff;font-size: 0.9rem;height: 0.9rem;margin-right: 10px;padding: 10px;width: 0.9rem;"></i>Sushi</li>
+<li><i class="ph-bold ph-question" style="background: #ddaabb;border-radius: 5px;color: #ffffff;font-size: 0.9rem;height: 0.9rem;margin-right: 10px;padding: 10px;width: 0.9rem;"></i>1000 años
+</li>
+<li><i class="ph-bold ph-map-pin-line" style="background: #ddaabb;border-radius: 5px;color: #ffffff;font-size: 0.9rem;height: 0.9rem;margin-right: 10px;padding: 10px;width: 0.9rem;"></i>Jalisco </li>
+</div>
+
+</div>
+
+</div>
+
+<div id="about-wrapper">
+
+<div class="title-links-wrapper">
+
+<div class="title">· · ─ ·𖥸· ─ · ·<font style="color: #000000;"></font></div>
+
+<div class="links">
+<a href="/">🍣🍥</a>
+<a href="/ask">🍙🍜</a>
+<a href="/archive">🥟🥢</a>
+</div>
+
+</div>
+
+¡Hola! Me llamo Sushi. Me encanta el anime y jugar a videojuegos relajantes. Mi inglés no es muy bueno, ¡pero lo daré todo!
+
+<br><br>
+
+Hace muchos años solía estar en Xat. Espero que podamos ser amigos. Por favor, sed amables conmigo, ¡gracias! 
+
+<div id="navigation-wrapper">
+
+<div class="title" style="font-size: 1rem;">𖹭𝙈𝙞𝙨 𝙦𝙪𝙚𝙧𝙞𝙙𝙤𝙨 𝙖𝙢𝙞𝙜𝙤𝙨᭪༊</div>
+
+<div class="navigation-links">
+<a href="https://xat.me/chica">⭐</a>
+<font style="color: #ddaabb;">•</font>
+<a href="https://xat.me/ecchi">⭐</a>
+<font style="color: #ddaabb;">•</font>
+<a href="https://xat.me/seven">⭐</a>
+<font style="color: #ddaabb;">•</font>
+<a href="https://xat.me/iLuguinhoo">⭐</a>
+<font style="color: #ddaabb;">•</font>
+<a href="https://xat.me/Loreseeker">⭐</a>
+<font style="color: #ddaabb;">•</font>
+<a href="https://xat.me/tiro">⭐</a>
+<font style="color: #ddaabb;">•</font>
+<a href="https://xat.me/rose">⭐</a>
+<font style="color: #ddaabb;">•</font>
+<a href="https://xat.me/wolf">⭐</a>
+<font style="color: #ddaabb;">•</font>
+<a href="https://xat.me/slaughtersloot">⭐</a>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<div id="top" title="Back To Top"><i class="ph-bold ph-arrow-line-up"></i></div>
+
+<!-- Start of Theme Credit -->
+
+<div id="credit" title="ghcstfaec"><a href="https://ghcstfaec.tumblr.com/"><i class="ph-bold ph-clover"></i></a></div>
+
+<!-- End of Theme Credit --> 
+
+</body>
+
 </html>
-About Me.html
-47 KB
